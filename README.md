@@ -35,6 +35,9 @@ Windows 桌面端的 GLM Coding Plan 额度与用量查看工具。装完即用�
 
 下载 `Z-tools-Setup-<版本>.exe` 后双击安装。系统要求 Windows 10 及以上（64 位）。
 
+- 最新版下载页：https://github.com/hehesiyu123456-cyber/z-tools/releases/latest
+- 源码包：https://github.com/hehesiyu123456-cyber/z-tools/archive/refs/heads/main.zip
+
 > 本软件未购买商业代码签名证书，首次运行可能被 Windows SmartScreen 拦截。这是未签名程序的正常现象，不代表有风险。
 >
 > 消除方式：右键安装包 → 属性 → 勾选底部的「解除锁定」→ 确定。或者在提示窗口点「更多信息」→「仍要运行」。
@@ -51,6 +54,15 @@ Windows 桌面端的 GLM Coding Plan 额度与用量查看工具。装完即用�
 ## 更新
 
 点击右上角的更新按钮即可。检查更新时会同时查询 GitHub Releases 与自建更新源，取版本最高者下载。
+
+两个更新源地址（设置 → 更新）：
+
+| 源 | 地址 |
+|---|---|
+| GitHub | `https://github.com/hehesiyu123456-cyber/z-tools/releases/latest/download/` |
+| 自建 | `https://flamehalberd.top/updates/` |
+
+GitHub 源默认留空，填上即参与检查；非空时必须形如 `.../releases/latest/download/`。两个源都查、各自独立判定，取版本号更高的那个下载。
 
 ## 已知限制
 
