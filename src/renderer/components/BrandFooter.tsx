@@ -4,8 +4,8 @@ import { VI } from '../../shared/viTokens';
 /**
  * 品牌页脚：纯点阵标志（无文字）+ 英文品牌名；无价格、无虚假宣传。
  *
- * 注意：这里刻意使用 logo-mark.svg 而不是 logo-lockup-h.png——后者把中文公司名与
- * 「FLAME HALBERD INDUSTRIAL DESIGN」烤进了像素，换文案无效，因此一律用无文字的标志。
+ * 注意：只用无文字的点阵标志 logo-mark.svg。已弃用的 logo-lockup-h.png 曾把中文公司名
+ * 烤进像素（改代码无效），故从仓库移除，避免被打进安装包。
  */
 export function BrandFooter(): JSX.Element {
   return (

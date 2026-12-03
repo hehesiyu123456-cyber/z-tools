@@ -11,14 +11,17 @@ const PERIOD_LABEL: Record<UsagePeriod, string> = {
   week: '本周',
 };
 
-const SOURCE_LABEL: Record<OwnershipDTO['planSource'], string> = {
-  api: '套餐级 · 两人共享 · API 直返',
-  cache: '套餐级 · 两人共享 · 本地缓存',
-  none: '套餐级 · 暂无数据',
-};
+/**
+ * 「套餐级」角标只说数据来源，不出现任何「几人」「共享」措辞。
+ */
+function sourceLabel(source: OwnershipDTO['planSource']): string {
+  if (source === 'api') return '套餐级 · API 直返';
+  if (source === 'cache') return '套餐级 · 本地缓存';
+  return '套餐级 · 暂无数据';
+}
 
 /**
- * 我的 / 对方：我的 = 本机代理实测；套餐已用 = API 权威（两人共享）；
+ * 我的 / 对方：我的 = 本机代理实测；套餐已用 = API 权威；
  * 对方 = max(0, 套餐已用 − 我的)（估算）。永远同时给额度点与百分比。
  */
 export function OwnershipCard(): JSX.Element {
@@ -97,7 +100,7 @@ export function OwnershipCard(): JSX.Element {
       <Box sx={{ mt: 1.5, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
         <Chip
           size="small"
-          label={SOURCE_LABEL[data?.planSource ?? 'none']}
+          label={sourceLabel(data?.planSource ?? 'none')}
           sx={{ fontSize: 10.5, backgroundColor: VI.paper, color: VI.ink2 }}
         />
         <Chip

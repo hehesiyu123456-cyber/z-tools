@@ -90,7 +90,10 @@ function stripV1Prefix(pathname: string): string {
  *   /embeddings、/models → coding 端点，并剥掉开头的 /v1
  */
 export function routeRequest(settings: AppSettings, pathname: string): RouteDecision {
-  const requestPath: string = pathname.startsWith('/') ? pathname : `/${pathname}`;
+  // 调用方传的是 parsedUrl.pathname（不含 query）；这里再兜一层，防止将来有人传整串 URL。
+  // query/hash 由调用方单独拼到 forwardPath 后面，所以在函数入口剥掉不会丢信息。
+  const barePath: string = pathname.split('?')[0].split('#')[0];
+  const requestPath: string = barePath.startsWith('/') ? barePath : `/${barePath}`;
   const customBase: string = String(settings.proxyUpstreamCustom ?? '').trim();
 
   if (settings.proxyUpstream === 'custom' && customBase) {

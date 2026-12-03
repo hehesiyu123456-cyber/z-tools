@@ -139,6 +139,13 @@ export function TitleBar(): JSX.Element {
         >
           设置
         </Button>
+        <Button
+          size="small"
+          onClick={() => setPage('about')}
+          sx={{ color: VI.ink3, fontSize: 13, minWidth: 0 }}
+        >
+          关于
+        </Button>
         <Tooltip title="一键自检">
           <IconButton size="small" onClick={() => setPage('selfcheck')} sx={{ color: VI.ink2 }}>
             <InfoOutlined sx={{ fontSize: 19 }} />

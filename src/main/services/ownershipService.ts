@@ -75,7 +75,7 @@ export class OwnershipService {
     const notes: string[] = [
       '我的 = 本机代理实测（账本 request 行，含未匹配到 K 的请求）',
       snapshot
-        ? '套餐已用 = API 权威值（两人共享，本地缓存）'
+        ? '套餐已用 = API 权威值（本地缓存）'
         : '套餐已用暂不可用（无快照），请先刷新额度',
       '对方 = 套餐已用 − 我的（估算）',
       `百分比基准 = 套餐${period === '5h' ? '5 小时' : '周'}额度 ${totalPoints} 点`,

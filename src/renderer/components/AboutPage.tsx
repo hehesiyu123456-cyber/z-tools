@@ -3,9 +3,6 @@ import type { BillingMode } from '../../shared/ipcTypes';
 import { VI } from '../../shared/viTokens';
 import { useDesktopStore } from '../store/useDesktopStore';
 
-/** 默认套餐人数：设置未加载（首帧）时的兜底，与主进程默认值保持一致。 */
-const DEFAULT_CARPOOL_SIZE = 2;
-
 /** 默认计费口径：V2 按次（prompts）。用户可在设置页切到 V3 积分（points）。 */
 const DEFAULT_BILLING_MODE: BillingMode = 'prompts';
 
@@ -44,7 +41,6 @@ export function AboutPage(): JSX.Element {
   const settings = useDesktopStore((state) => state.settings);
   const setPage = useDesktopStore((state) => state.setPage);
 
-  const carpoolSize: number = settings?.carpoolSize ?? DEFAULT_CARPOOL_SIZE;
   const billingMode: BillingMode = settings?.billing?.mode ?? DEFAULT_BILLING_MODE;
 
   return (
@@ -77,8 +73,7 @@ export function AboutPage(): JSX.Element {
 
       <Typography sx={{ fontWeight: 700, mb: 1 }}>数据来源与计量说明</Typography>
       <Typography variant="body2" sx={{ color: VI.ink2, lineHeight: 1.9 }}>
-        套餐级余量来自 open.bigmodel.cn 官方额度接口，为 {carpoolSize} 人共享数据，界面标注“套餐级 ·{' '}
-        {carpoolSize} 人共享 · API 直返”。
+        套餐级余量来自 open.bigmodel.cn 官方额度接口，是整个套餐的权威数据，界面标注“套餐级 · API 直返”。
         官方没有精确的个人计量接口，本软件的“我的使用记录”由本地定时快照差值归因估算，标注“个人级 · 账本归集 · 估算”。
         {billingFormulaText(billingMode)}
         {THIRD_PARTY_NOTICE}
@@ -90,7 +85,7 @@ export function AboutPage(): JSX.Element {
       </Typography>
 
       <Typography variant="caption" sx={{ display: 'block', mt: 3, color: VI.ink3 }}>
-        Flame Halberd · 套餐余量 {carpoolSize} 人共享 · 估算数据仅供参考，请以官方额度接口为准。
+        Flame Halberd · 估算数据仅供参考，请以官方额度接口为准。
       </Typography>
     </Box>
   );

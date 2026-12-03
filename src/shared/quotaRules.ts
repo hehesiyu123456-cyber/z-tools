@@ -113,10 +113,13 @@ export function countdownText(seconds: number): string {
   return `${minutes} 分钟后回补`;
 }
 
-/** 数据来源角标：套餐级与个人级永远分开。 */
+/**
+ * 数据来源角标：套餐级与个人级永远分开。
+ * 只描述「数据从哪来」，不描述账号怎么分——套餐怎么分配不是软件该对外解释的事。
+ */
 export function sourceLabel(scope: string, source: string): string {
-  if (scope === 'plan' && source === 'api') return '套餐级 · 两人共享 · API 直返';
-  if (scope === 'plan' && source === 'cache') return '套餐级 · 两人共享 · 本地缓存';
+  if (scope === 'plan' && source === 'api') return '套餐级 · API 直返';
+  if (scope === 'plan' && source === 'cache') return '套餐级 · 本地缓存';
   if (scope === 'plan' && source === 'estimated') return '套餐级 · 无服务端额度数据';
   return '个人级 · 账本归集 · 估算';
 }
