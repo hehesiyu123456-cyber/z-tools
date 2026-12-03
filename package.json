@@ -13,6 +13,7 @@
     "build:win": "npm run compile && electron-builder --win --x64 --publish never",
     "smoke": "node scripts/smoke.mjs",
     "publish": "node scripts/publish-update.mjs",
+    "release": "node scripts/release.mjs",
     "test": "npm run compile && node --test test/*.test.mjs",
     "typecheck": "tsc -p tsconfig.main.json --pretty false && tsc -p tsconfig.renderer.json --pretty false"
   },

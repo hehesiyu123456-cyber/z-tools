@@ -10,6 +10,10 @@ release/
 .DS_Store
 Thumbs.db
 
+# Python 字节码（发版脚本是 python）
+__pycache__/
+*.pyc
+
 # 本地环境与凭据（绝不入库）
 .env
 .env.*
