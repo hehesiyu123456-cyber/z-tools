@@ -1,0 +1,22 @@
+node_modules/
+dist/
+dist-main/
+dist-renderer/
+dist-types/
+release/
+.vite/
+*.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db
+
+# 本地环境与凭据（绝不入库）
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+
+# 本机运行时数据
+.workbuddy/

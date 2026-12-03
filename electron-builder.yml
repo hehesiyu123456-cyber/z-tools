@@ -1,0 +1,32 @@
+appId: com.flamehalberd.ztools
+productName: Z-tools
+copyright: Copyright © 2026 焰光戟工业设计工作室
+directories:
+  app: .
+  output: dist
+  buildResources: assets
+files:
+  - dist-main/**/*
+  - dist-renderer/**/*
+  - assets/**/*
+  - package.json
+  - node_modules/**/*
+asar: true
+publish:
+  provider: generic
+  url: https://flamehalberd.top/updates/
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: assets/logo_256.png
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Z-tools
+  uninstallDisplayName: Z-tools
+  artifactName: Z-tools-Setup-${version}.${ext}

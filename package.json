@@ -1,0 +1,48 @@
+{
+  "name": "ztools-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "productName": "Z-tools",
+  "description": "Z-tools 桌面客户端 - 焰光戟工业设计工作室",
+  "main": "dist-main/main/main.js",
+  "author": "焰光戟工业设计工作室",
+  "license": "UNLICENSED",
+  "scripts": {
+    "compile": "tsc -p tsconfig.main.json && tsc -p tsconfig.renderer.json && node scripts/build-preload.mjs && vite build",
+    "dev": "concurrently -k -n VITE,ELECTRON -c cyan,yellow \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && cross-env NODE_ENV=development electron .\"",
+    "build:win": "npm run compile && electron-builder --win --x64 --publish never",
+    "smoke": "node scripts/smoke.mjs",
+    "publish": "node scripts/publish-update.mjs",
+    "test": "npm run compile && node --test test/*.test.mjs",
+    "typecheck": "tsc -p tsconfig.main.json --pretty false && tsc -p tsconfig.renderer.json --pretty false"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.13.3",
+    "@emotion/styled": "^11.13.0",
+    "@mui/icons-material": "^5.16.7",
+    "@mui/material": "^5.16.7",
+    "dayjs": "^1.11.13",
+    "echarts": "^5.5.1",
+    "echarts-for-react": "^3.0.2",
+    "electron-updater": "^6.8.11",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^4.5.5"
+  },
+  "devDependencies": {
+    "@types/node": "~22.15.0",
+    "@types/react": "^18.3.5",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.0.1",
+    "cross-env": "^10.1.0",
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
+    "postcss": "^8.4.41",
+    "tailwindcss": "^3.4.10",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.0",
+    "wait-on": "^8.0.0"
+  }
+}
