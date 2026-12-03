@@ -34,7 +34,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_ASSETS = os.path.join(ROOT, "release", "github")
 DEFAULT_TAG = "v1.0.0"
 DEFAULT_REPO = "z-tools"
-DEFAULT_DESC = "GLM Coding Plan 拼车额度管理桌面客户端（本机代理计量 / 我的与对方用量拆分 / 双更新源）"
+DEFAULT_DESC = "GLM Coding Plan 套餐额度与本机用量桌面客户端（本机代理计量 / 我的与对方用量拆分 / 双更新源）"
 
 # --json 模式下人类可读日志改走 stderr，stdout 只留一行 JSON
 _LOG = sys.stderr if "--json" in sys.argv else sys.stdout
@@ -116,17 +116,22 @@ def git(*args: str, env_extra: dict | None = None) -> str:
 
 
 def default_notes(version: str, repo_full_name: str) -> str:
-    """默认 Release 正文（与历史版本一致，仅把版本号与仓库名参数化）"""
+    """默认 Release 正文（仅把版本号与仓库名参数化）。
+
+    措辞约定：只说软件做什么，不使用账号如何分配类的表述；
+    更新源已内置，安装说明里不再要求用户填写任何地址。
+    """
     return (
         "## Z-tools %s\n\n"
-        "GLM Coding Plan 拼车额度管理桌面客户端。\n\n"
+        "GLM Coding Plan 套餐额度与本机用量桌面客户端。\n\n"
         "### 安装\n"
         "1. 下载 `Z-tools-Setup-%s.exe`，双击安装（Windows 10 及以上）\n"
         "2. 首次运行如遇 SmartScreen 提示：更多信息 → 仍要运行\n"
-        "3. 打开软件，填入号主给的 K，点「测试连接」\n"
-        "4. 设置 → 客户端接入 → 一键写入 Claude Code 配置\n\n"
+        "3. 打开软件，填入号主给的 K\n"
+        "4. 主界面「客户端接入」里选你用的工具，点「一键接入」\n\n"
         "### 自动更新\n"
-        "设置 → 更新源填 `https://github.com/%s/releases/latest/download/`\n" % (version, version, repo_full_name)
+        "更新源已内置（GitHub + 自建双源），点标题栏「检查更新」即可，无需填写任何地址。\n\n"
+        "仓库：https://github.com/%s\n" % (version, version, repo_full_name)
     )
 
 
