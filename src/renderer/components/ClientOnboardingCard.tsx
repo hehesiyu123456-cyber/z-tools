@@ -14,7 +14,7 @@ const STATE_META: Record<ClientTargetState, { label: string; color: string; bg: 
   unreadable: { label: '无法解析', color: '#fff', bg: VI.flare },
 };
 
-/** 客户端接入引导：检测列表 + 一键接入/还原 + 可复制片段（只改 env.ANTHROPIC_BASE_URL）。 */
+/** 客户端接入引导：检测列表 + 一键接入/还原 + 可复制片段（每种客户端只改 base url 一项）。 */
 export function ClientOnboardingCard(): JSX.Element {
   const clients = useDesktopStore((state) => state.clients);
   const guide = useDesktopStore((state) => state.guide);
@@ -35,7 +35,7 @@ export function ClientOnboardingCard(): JSX.Element {
         <Box>
           <Typography sx={{ fontWeight: 800, fontSize: 15 }}>客户端接入</Typography>
           <Typography variant="caption" sx={{ color: VI.ink3 }}>
-            只改 settings.json 的 env.ANTHROPIC_BASE_URL，其余键一字不动；写入前自动备份
+            只改写各客户端里的 base url 一项（Claude Code / Codex / ZCode / WorkBuddy），其余键一字不动；写入前自动备份
           </Typography>
         </Box>
         <Button size="small" onClick={() => void detectClients()} sx={{ color: VI.ink2, fontSize: 12 }}>
@@ -82,13 +82,14 @@ export function ClientOnboardingCard(): JSX.Element {
 
       <Typography variant="caption" sx={{ display: 'block', mt: 1, color: VI.ink3, lineHeight: 1.7 }}>
         默认不会创建不存在的 settings.json；只有点「创建并接入」才会新建最小 {'{ "env": { "ANTHROPIC_BASE_URL": "…" } }'}。
+        Codex 会在缺失时新建最小 provider 段；ZCode 需先在应用内添加提供方。
       </Typography>
 
       <Divider sx={{ my: 1.25, borderColor: VI.paper3 }} />
 
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <Typography variant="caption" sx={{ color: VI.ink3 }}>
-          接入片段（Cursor / Cline 等 GUI 客户端请手动填写）
+          接入片段（Cursor / Cline / Trae 等 GUI 客户端请手动填写）
         </Typography>
         <Button
           size="small"

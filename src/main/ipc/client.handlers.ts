@@ -15,8 +15,12 @@ const TARGET_IDS: readonly ClientTargetId[] = [
   'env',
   'claude-settings',
   'claude-settings-local',
+  'codex',
+  'zcode',
+  'workbuddy',
   'cursor',
   'cline',
+  'trae',
 ];
 
 function assertTargetId(value: unknown): ClientTargetId {

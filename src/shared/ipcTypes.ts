@@ -91,7 +91,11 @@ export interface AppSettings {
   // 代理
   proxyEnabled: boolean;
   proxyPort: number;
-  proxyUpstream: 'anthropic' | 'coding' | 'custom';
+  /**
+   * 上游路由策略。auto＝按请求路径的协议族自动选：/v1/messages* 走 Anthropic 端点，
+   * /chat/completions、/responses、/embeddings 等 OpenAI 协议路径走 coding 端点。
+   */
+  proxyUpstream: 'auto' | 'anthropic' | 'coding' | 'custom';
   proxyUpstreamCustom: string;
   // 计费
   billing: BillingConfig;
@@ -245,8 +249,12 @@ export type ClientTargetId =
   | 'env'
   | 'claude-settings'
   | 'claude-settings-local'
+  | 'codex'
+  | 'zcode'
+  | 'workbuddy'
   | 'cursor'
-  | 'cline';
+  | 'cline'
+  | 'trae';
 
 export type ClientTargetState =
   | 'matched'

@@ -29,7 +29,7 @@ export function createDefaultSettings(): AppSettings {
     authScheme: 'raw',
     proxyEnabled: true,
     proxyPort: 45217,
-    proxyUpstream: 'anthropic',
+    proxyUpstream: 'auto',
     proxyUpstreamCustom: '',
     billing: createDefaultBillingConfig(),
     update: {
@@ -44,7 +44,8 @@ export function createDefaultSettings(): AppSettings {
 const TIERS: readonly TierName[] = ['Lite', 'Pro', 'Max'];
 const ALLOWED_UPDATE_HOSTS: readonly string[] = ['flamehalberd.top'];
 const UPDATE_SOURCES: readonly UpdateSourceId[] = ['github', 'selfhosted'];
-const UPSTREAMS: readonly AppSettings['proxyUpstream'][] = ['anthropic', 'coding', 'custom'];
+/** auto 排第一（推荐）：按请求路径的协议族自动选端点，Claude Code 与 OpenAI 客户端可同时接入。 */
+const UPSTREAMS: readonly AppSettings['proxyUpstream'][] = ['auto', 'anthropic', 'coding', 'custom'];
 const MIN_PORT = 1024;
 const MAX_PORT = 65_535;
 const MAX_COEFFICIENT = 10_000;
@@ -71,6 +72,14 @@ function cloneSettings(settings: AppSettings): AppSettings {
     },
     update: { ...settings.update, order: [...settings.update.order] },
   };
+}
+
+/** 上游路由迁移：老配置里的 'anthropic' 与非法值一律落成 'auto'。 */
+function normalizeUpstreamValue(value: unknown): AppSettings['proxyUpstream'] {
+  if (value === 'coding' || value === 'custom' || value === 'auto') return value;
+  // 'anthropic'（旧默认值）→ 'auto'：Claude Code 走 /v1/messages 行为不变，
+  // 但不迁移的话 Codex/WorkBuddy 这类 OpenAI 客户端会被硬钉在 Anthropic 端点上。
+  return 'auto';
 }
 
 /** 全局配置仓储：默认值 + 迁移 + 严格校验 + 原子写。 */
@@ -181,6 +190,7 @@ export class ConfigStore {
         typeof parsed.autoRewritePortOnAdopt === 'boolean'
           ? parsed.autoRewritePortOnAdopt
           : defaults.autoRewritePortOnAdopt,
+      proxyUpstream: normalizeUpstreamValue(parsed.proxyUpstream),
     };
     // 旧字段只读一次，不再写回：updateUrl → update.selfHostedBase；updateSourceOrder/githubRepo 丢弃。
     const legacyBag = merged as unknown as Record<string, unknown>;
