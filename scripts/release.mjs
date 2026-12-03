@@ -34,7 +34,9 @@ const GITHUB_ASSETS_DIR = path.join(REPO_ROOT, 'release', 'github');
 const SELFHOSTED_DIR = path.join(REPO_ROOT, 'release', 'selfhosted');
 const ELECTRON_EXE = path.join(REPO_ROOT, 'node_modules', 'electron', 'dist', 'electron.exe');
 const SELFHOSTED_URL = 'https://flamehalberd.top/updates/';
-const SERVER_STAGING_DIR = '/home/deploy_user/ztools-updates/';
+/** 服务器中转目录：全部来自环境变量，公开源码里不留任何内网路径与账号 */
+const SERVER_STAGING_DIR = (process.env.UPDATES_SSH_DEST ?? '').trim();
+const STAGING_LABEL = SERVER_STAGING_DIR || '<服务器中转目录>';
 const TOTAL_STEPS = 9;
 
 const IS_WINDOWS = process.platform === 'win32';
@@ -418,8 +420,8 @@ function publishGithub(tag, notesFile) {
 function uploadSelfHosted(files) {
   step(8, '上传自建源产物');
   const password = (process.env.UPDATES_SSH_PASSWORD ?? '').trim();
-  if (!password) {
-    info('未设置 UPDATES_SSH_PASSWORD，跳过自建源上传（GitHub 源已可用）');
+  if (!password || !SERVER_STAGING_DIR) {
+    info('未设置 UPDATES_SSH_PASSWORD / UPDATES_SSH_DEST，跳过自建源上传（GitHub 源已可用）');
     return false;
   }
   const python = resolvePython();
@@ -622,9 +624,9 @@ async function main() {
   } else {
     uploaded = uploadSelfHosted(listSelfHostedFiles());
   }
-  console.log(`\n!! 还需在服务器用有 sudo 的账号执行：bash ${SERVER_STAGING_DIR}deploy-all.sh`);
+  console.log(`\n!! 还需在服务器用有 sudo 的账号执行：bash ${STAGING_LABEL}deploy-all.sh`);
   if (!uploaded) {
-    console.log(`   （本次未自动上传，请先把 ${path.relative(REPO_ROOT, SELFHOSTED_DIR)}/ 下三个文件放到 ${SERVER_STAGING_DIR}）`);
+    console.log(`   （本次未自动上传，请先把 ${path.relative(REPO_ROOT, SELFHOSTED_DIR)}/ 下三个文件放到 ${STAGING_LABEL}）`);
   }
 
   // 第 9 步：摘要
@@ -641,7 +643,7 @@ async function main() {
   GitHub 源   : ${githubSource || '（未执行 GitHub 步骤）'}
   自建源      : ${SELFHOSTED_URL}
   剩余人工步骤:
-    1) 服务器执行：bash ${SERVER_STAGING_DIR}deploy-all.sh
+    1) 服务器执行：bash ${STAGING_LABEL}deploy-all.sh
     2) 客户端设置 → 更新源填 GitHub 源或 ${SELFHOSTED_URL}
 `);
 }
