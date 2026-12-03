@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Alert,
   Box,
   Button,
@@ -10,8 +13,10 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import type { AppSettings, BillingMode, TierName, UpdateConfig } from '../../shared/ipcTypes';
 import { fairShare, formatPoints, quotasForTier } from '../../shared/quotaRules';
+import { DEFAULT_GITHUB_BASE, DEFAULT_SELF_HOSTED_BASE } from '../../shared/updateDefaults';
 import { VI } from '../../shared/viTokens';
 import { useDesktopStore } from '../store/useDesktopStore';
 import { ModelRateEditor } from './ModelRateEditor';
@@ -56,8 +61,8 @@ export function SettingsPage(): JSX.Element {
   const [proxyUpstreamCustom, setProxyUpstreamCustom] = useState<string>('');
 
   const [mode, setMode] = useState<BillingMode>('prompts');
-  const [githubBase, setGithubBase] = useState<string>('');
-  const [selfHostedBase, setSelfHostedBase] = useState<string>('https://flamehalberd.top/updates/');
+  const [githubBase, setGithubBase] = useState<string>(DEFAULT_GITHUB_BASE);
+  const [selfHostedBase, setSelfHostedBase] = useState<string>(DEFAULT_SELF_HOSTED_BASE);
 
   useEffect(() => {
     if (!settings) return;
@@ -237,25 +242,44 @@ export function SettingsPage(): JSX.Element {
 
         <Divider sx={{ borderColor: VI.paper3 }} />
 
-        <SectionTitle
-          title="更新源（双源取最高版本）"
-          hint="两个源都会查一次，取版本最高者；同版本优先 GitHub。GitHub 留空则只查自建源。"
-        />
-        <TextField
-          label="GitHub 更新地址"
-          fullWidth
-          value={githubBase}
-          onChange={(event) => setGithubBase(event.target.value)}
-          placeholder="https://github.com/<owner>/<repo>/releases/latest/download/"
-          helperText="留空 = 该源不参与检查；非空必须形如 .../releases/latest/download/"
-        />
-        <TextField
-          label="自建更新地址（仅 HTTPS）"
-          fullWidth
-          value={selfHostedBase}
-          onChange={(event) => setSelfHostedBase(event.target.value)}
-          helperText="默认 https://flamehalberd.top/updates/ ；仅允许 flamehalberd.top 及其子域"
-        />
+        <Accordion
+          disableGutters
+          elevation={0}
+          sx={{
+            background: 'transparent',
+            border: `1px solid ${VI.paper3}`,
+            borderRadius: 2,
+            '&:before': { display: 'none' },
+          }}
+        >
+          <AccordionSummary expandIcon={<ExpandMoreIcon sx={{ color: VI.ink3 }} />}>
+            <Box>
+              <Typography sx={{ fontWeight: 800, fontSize: 14, color: VI.ink }}>
+                高级：更新源（一般不用改）
+              </Typography>
+              <Typography variant="caption" sx={{ color: VI.ink3, lineHeight: 1.7 }}>
+                已内置两个官方地址。检查更新时会两个都查一次，自动取版本更高者下载，无需手动选择。
+              </Typography>
+            </Box>
+          </AccordionSummary>
+          <AccordionDetails sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <TextField
+              label="GitHub 更新地址"
+              fullWidth
+              value={githubBase}
+              onChange={(event) => setGithubBase(event.target.value)}
+              placeholder="https://github.com/<owner>/<repo>/releases/latest/download/"
+              helperText="内置默认已填好；非空必须形如 .../releases/latest/download/"
+            />
+            <TextField
+              label="自建更新地址（仅 HTTPS）"
+              fullWidth
+              value={selfHostedBase}
+              onChange={(event) => setSelfHostedBase(event.target.value)}
+              helperText="内置默认 https://flamehalberd.top/updates/ ；仅允许 flamehalberd.top 及其子域"
+            />
+          </AccordionDetails>
+        </Accordion>
 
         {error && (
           <Alert severity="error" sx={{ fontSize: 12 }}>

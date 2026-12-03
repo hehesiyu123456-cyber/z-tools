@@ -1,6 +1,10 @@
 import { app } from 'electron';
 import * as fs from 'node:fs';
 import { createDefaultBillingConfig } from '../../shared/billing';
+import {
+  DEFAULT_GITHUB_BASE,
+  DEFAULT_SELF_HOSTED_BASE,
+} from '../../shared/updateDefaults';
 import type {
   AppSettings,
   BillingConfig,
@@ -14,8 +18,6 @@ import { atomicWriteJson } from '../utils/atomicWrite';
 import type { SafeLogger } from './logger';
 
 export { atomicWriteJson };
-
-const DEFAULT_SELF_HOSTED_BASE = 'https://flamehalberd.top/updates/';
 
 export function createDefaultSettings(): AppSettings {
   return {
@@ -31,7 +33,7 @@ export function createDefaultSettings(): AppSettings {
     proxyUpstreamCustom: '',
     billing: createDefaultBillingConfig(),
     update: {
-      githubBase: '',
+      githubBase: DEFAULT_GITHUB_BASE,
       selfHostedBase: DEFAULT_SELF_HOSTED_BASE,
       order: ['github', 'selfhosted'],
     },
@@ -169,7 +171,9 @@ export class ConfigStore {
             : {},
       },
       update: {
-        githubBase: String(updateCandidate.githubBase ?? defaults.update.githubBase).trim(),
+        // 空值一律回落到内置默认：老配置里 githubBase 存的是空串，
+        // 若不回落，升级后仍只剩自建源，客户还得手动填一次。
+        githubBase: String(updateCandidate.githubBase ?? '').trim() || defaults.update.githubBase,
         selfHostedBase,
         order,
       },
