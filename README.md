@@ -70,6 +70,23 @@ GitHub 源默认留空，填上即参与检查；非空时必须形如 `.../rele
 - 官方额度接口只返回整数百分比，粒度是 1%，绝对值的精度受此限制
 - 未在系数表中的模型会按默认系数估算，界面会标注，可在设置里自行填写倍率
 
+## 发版（维护者）
+
+```bash
+npm run release -- --bump patch      # 或 minor / major，或 --version 1.2.3
+```
+
+一条命令完成：前置检查 → 改版本号 → 打包 → sha512 校验 → commit/tag/push → 建 GitHub Release 传资产 → 上传自建源。
+
+所有服务器相关信息都从环境变量读取，**源码中不含任何主机地址、账号或密码**：
+
+| 变量 | 用途 |
+|---|---|
+| `GITHUB_TOKEN` | 建 Release 与上传资产（classic token，勾 `repo`） |
+| `UPDATES_SSH_HOST` / `UPDATES_SSH_USER` / `UPDATES_SSH_PASSWORD` / `UPDATES_SSH_DEST` | 自建更新源 SFTP 上传，任一缺失则跳过该步（GitHub 源不受影响） |
+
+`--dry-run` 只做只读预演；`--no-git-push` 只本地提交打标；`--skip-github` / `--skip-upload` / `--skip-build` 按需跳过。
+
 ## 许可证
 
 MIT License，详见 [LICENSE](./LICENSE)。
