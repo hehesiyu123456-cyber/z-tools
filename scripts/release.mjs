@@ -535,6 +535,10 @@ async function main() {
   const newVersion = resolveTargetVersion(options, currentVersion);
   const tag = `v${newVersion}`;
 
+  if (options.dryRun) {
+    console.log('[dry-run] 只做只读检查（git rev-parse/status/tag -l），不写文件、不构建、不改 git、不联网');
+  }
+
   // 第 1 步：前置检查（只读）
   preflight(tag);
 
