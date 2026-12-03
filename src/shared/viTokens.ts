@@ -11,6 +11,10 @@ export const VI = {
   flareWash: '#FBEDE8',
   ok: '#1F6B4A',
   warn: '#B57A12',
+  /** 号主通知「警告」级强调色：暖琥珀，比 warn 亮一档，不引入冷色。 */
+  spark: '#BF7A12',
+  /** 通知浅底色：仅用于 < 8% 面积的点缀，正文仍走 ink2 保证可读性。 */
+  sparkWash: '#FBF1DF',
 } as const;
 
 export const SANS_FONT =

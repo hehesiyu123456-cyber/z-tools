@@ -4,7 +4,9 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { BillingEngine } = require('../dist-main/main/services/billingEngine.js');
-const { createDefaultBillingConfig, isPeakAtUtc8 } = require('../dist-main/shared/billing.js');
+const { createDefaultBillingConfig, isPeakAtUtc8, POINTS_COEFFICIENTS } = require(
+  '../dist-main/shared/billing.js',
+);
 
 const engine = new BillingEngine();
 const usage = { inputTokens: 0, cachedInputTokens: 0, cacheCreationTokens: 0, outputTokens: 0 };
@@ -95,4 +97,37 @@ test('amount 极值与缓存命中：points 口径不出现 NaN / 负数', () =>
   );
   assert.equal(result.points, 0);
   assert.ok(Number.isFinite(result.breakdown.inputPoints));
+});
+
+test('系数表不变式：四个模型的 output/input 一致在 3.47–3.48，缓存约 input/4', () => {
+  const models = Object.keys(POINTS_COEFFICIENTS);
+  assert.ok(models.includes('GLM-5.4'));
+  assert.ok(models.includes('GLM-5.3-FlashX'));
+  for (const model of models) {
+    const coefficient = POINTS_COEFFICIENTS[model];
+    // 官方单价是同一套折算率换出来的，比例跑偏说明某一格抄错了
+    const ratio = Number((coefficient.output / coefficient.input).toFixed(2));
+    assert.ok(ratio === 3.47 || ratio === 3.48, `${model} output/input = ${ratio}`);
+    const cacheRatio = coefficient.cachedInput / coefficient.input;
+    assert.ok(cacheRatio > 0.2 && cacheRatio < 0.26, `${model} cachedInput/input = ${cacheRatio}`);
+    assert.ok(coefficient.output > coefficient.input, `${model} output 必须高于 input`);
+  }
+});
+
+test('新模型：glm-5.4 / glm-5.3-flashx / flashx 命中各自系数行，glm4.5 留在家族行', () => {
+  assert.equal(engine.normalizeModel('glm-5.4'), 'GLM-5.4');
+  assert.equal(engine.normalizeModel('GLM-5.4'), 'GLM-5.4');
+  assert.equal(engine.normalizeModel('glm-5.3-flashx'), 'GLM-5.3-FlashX');
+  assert.equal(engine.normalizeModel('flashx'), 'GLM-5.3-FlashX');
+  assert.equal(engine.normalizeModel('glm4.5'), 'GLM-5.3');
+
+  const config = createDefaultBillingConfig();
+  config.mode = 'points';
+  const usageIn = { inputTokens: 10_000, cachedInputTokens: 0, cacheCreationTokens: 0, outputTokens: 0 };
+  // 10000 × 4.6 / 10000 = 4.6，且不算 fallback
+  const glm54 = engine.compute(usageIn, 'glm-5.4', mondayPeak, config);
+  assert.equal(glm54.points, 4.6);
+  assert.equal(glm54.coefficientSource, 'default');
+  // 10000 × 5.77 / 10000 = 5.77
+  assert.equal(engine.compute(usageIn, 'glm-5.3-flashx', mondayPeak, config).points, 5.77);
 });

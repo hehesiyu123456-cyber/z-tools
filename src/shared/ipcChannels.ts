@@ -27,6 +27,8 @@ export const IPC = {
   diagCopy: 'diag:copy',
   diagCalibrate: 'diag:calibrate',
   ownershipGet: 'ownership:get',
+  usageModels: 'usage:models',
+  noticeList: 'notice:list',
   clientDetect: 'client:detect',
   clientAdopt: 'client:adopt',
   clientRestore: 'client:restore',

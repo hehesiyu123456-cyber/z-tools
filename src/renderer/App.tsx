@@ -8,6 +8,7 @@ import { CapSetting } from './components/CapSetting';
 import { ClientOnboardingCard } from './components/ClientOnboardingCard';
 import { CostBadge } from './components/CostBadge';
 import { EndpointNotice } from './components/EndpointNotice';
+import { ModelUsagePanel } from './components/ModelUsagePanel';
 import { MyUsageCard } from './components/MyUsageCard';
 import { OfflineBanner } from './components/OfflineBanner';
 import { OwnershipCard } from './components/OwnershipCard';
@@ -65,6 +66,7 @@ export function App(): JSX.Element {
             <>
               <QuotaPanel />
               <MyUsageCard />
+              <ModelUsagePanel />
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
                 <Box sx={{ flex: '1 1 320px', minWidth: 280 }}>
                   <ProxyStatusCard />

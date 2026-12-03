@@ -193,7 +193,7 @@ export class ConfigStore {
   private validate(settings: AppSettings): void {
     if (!TIERS.includes(settings.tier)) throw new Error('套餐档位无效');
     if (!Number.isInteger(settings.carpoolSize) || settings.carpoolSize < 1 || settings.carpoolSize > 10) {
-      throw new Error('拼车人数需在 1 到 10 之间');
+      throw new Error('套餐人数需在 1 到 10 之间');
     }
     if (
       !Number.isInteger(settings.refreshIntervalMs) ||

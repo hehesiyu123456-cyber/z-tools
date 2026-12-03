@@ -7,6 +7,8 @@ import { DiagnosticsService } from './services/diagnosticsService';
 import { KeyVault } from './services/keyVault';
 import { LedgerStore } from './services/ledgerStore';
 import { SafeLogger } from './services/logger';
+import { ModelUsageService } from './services/modelUsageService';
+import { NoticeService } from './services/noticeService';
 import { OwnershipService } from './services/ownershipService';
 import { ProxyServer } from './services/proxyServer';
 import { QuotaFetcher } from './services/quotaFetcher';
@@ -24,6 +26,7 @@ let windowManagerRef: WindowManager | null = null;
 let schedulerRef: QuotaScheduler | null = null;
 let proxyRef: ProxyServer | null = null;
 let trayRef: TrayManager | null = null;
+let noticeRef: NoticeService | null = null;
 
 function bootstrap(): void {
   ensureDataDirs();
@@ -68,6 +71,8 @@ function bootstrap(): void {
     logger,
   });
   const ownership: OwnershipService = new OwnershipService({ keyVault, ledgerStore, scheduler });
+  const modelUsage: ModelUsageService = new ModelUsageService({ ledgerStore });
+  const notice: NoticeService = new NoticeService({ logger });
   const clientConfig: ClientConfigService = new ClientConfigService({ logger });
   const diagnostics: DiagnosticsService = new DiagnosticsService({
     configStore,
@@ -90,6 +95,8 @@ function bootstrap(): void {
     ownership,
     diagnostics,
     clientConfig,
+    modelUsage,
+    notice,
     windowManager,
     logger,
   });
@@ -113,8 +120,11 @@ function bootstrap(): void {
   schedulerRef = scheduler;
   proxyRef = proxy;
   trayRef = tray;
+  noticeRef = notice;
 
   scheduler.start();
+  // 通知延时首拉 + 60 分钟轮询；定时器已 unref，不会拖慢退出。
+  notice.start();
 
   // 代理开关默认开启：绑定失败只进 error 态，绝不随机漂移端口、更不影响主窗口启动。
   if (configStore.get().proxyEnabled) {
@@ -158,6 +168,7 @@ app.on('activate', () => {
 
 app.on('before-quit', () => {
   schedulerRef?.stop();
+  noticeRef?.stop();
   // 代理必须干净关闭：server.close() 并销毁 keep-alive socket，否则端口残留到下次启动。
   void proxyRef?.stop().catch((error: unknown) => {
     process.stderr.write(`Z-tools 关闭代理失败：${String(error)}\n`);

@@ -8,10 +8,19 @@ import type {
   TokenUsage,
 } from './ipcTypes';
 
-/** 官方 token 积分加权系数（docs.bigmodel.cn《套餐概览》）。 */
+/**
+ * 官方 token 积分加权系数（docs.bigmodel.cn《套餐概览》）。
+ * 换算基准：额度点系数由官方「元/百万 token」单价按统一折算率线性换算而来，
+ * 因此同表的 output/input 恒为 ≈3.47（3.46–3.48）、cachedInput ≈ input/4；
+ * 新增模型必须保持该比例，否则说明单价抄错了（billingEngine 测试会断言该不变式）。
+ */
 export const POINTS_COEFFICIENTS: Record<string, PointsCoefficient> = {
   'GLM-5.3': { input: 6.9, cachedInput: 1.7, output: 24 },
   'GLM-5.3-Flash': { input: 2.3, cachedInput: 0.56, output: 8 },
+  // GLM-5.4：4.6 / 1.1 / 16.0，output/input = 16 ÷ 4.6 = 3.478
+  'GLM-5.4': { input: 4.6, cachedInput: 1.1, output: 16.0 },
+  // GLM-5.3-FlashX（轻量加速档）：5.77 / 1.4 / 20.0，output/input = 20 ÷ 5.77 = 3.466
+  'GLM-5.3-FlashX': { input: 5.77, cachedInput: 1.4, output: 20.0 },
 };
 
 /** MCP：调用次数 × Output 系数；代理路径暂不产生，仅保留公式。 */
@@ -37,12 +46,27 @@ function finiteNonNegative(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0;
 }
 
-/** 模型名归一化：Flash / GLM-5.3 家族统一到内置系数键。 */
+/**
+ * 模型名归一化：FlashX / Flash / 5.4 / 5.x 家族统一到内置系数键。
+ * 判定顺序敏感：flashx 必须先于 flash（否则 'glm-5.3-flashx' 会被当成 Flash），
+ * 5.4 必须先于家族通配（否则 'glm-5.4' 会落到 GLM-5.3 行）。
+ * `glm4.5` 这类缺横线的旧写法仍按 GLM-5.x 家族行处理：宁可沿用中等系数，
+ * 也不把旧模型套到 5.4 的高价行上多扣。
+ */
 export function normalizeModel(model: string): string {
   const text: string = String(model ?? '').trim();
   const lower: string = text.toLowerCase();
+  if (lower.includes('flashx') || lower.includes('flash-x')) return 'GLM-5.3-FlashX';
   if (lower.includes('flash')) return 'GLM-5.3-Flash';
-  if (lower.includes('glm-5.3') || lower.includes('glm-5') || lower.includes('glm5')) return 'GLM-5.3';
+  if (lower.includes('glm-5.4') || lower.includes('glm5.4')) return 'GLM-5.4';
+  if (
+    lower.includes('glm-5.3') ||
+    lower.includes('glm-5') ||
+    lower.includes('glm5') ||
+    lower.includes('glm4.5')
+  ) {
+    return 'GLM-5.3';
+  }
   return text || 'unknown';
 }
 

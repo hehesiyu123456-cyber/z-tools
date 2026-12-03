@@ -10,6 +10,9 @@ import type {
   ClientTargetStatus,
   DiagReport,
   LedgerRowDTO,
+  ModelUsageDTO,
+  NoticeDTO,
+  NoticeListResultDTO,
   OwnershipDTO,
   ProviderSummary,
   ProxyStatusDTO,
@@ -21,6 +24,7 @@ import type {
   UpdateProgress,
   UpdateSourceId,
   UsagePeriod,
+  UsageRange,
 } from '../../shared/ipcTypes';
 import { errorMessageOf } from '../../shared/ipcTypes';
 import { ipcCall } from '../hooks/useIpc';
@@ -59,6 +63,12 @@ interface DesktopState {
   calibration: CalibrationResult | null;
   clients: ClientTargetStatus[];
   guide: ClientGuide | null;
+  // 号主通知栏 / 按模型用量
+  notices: NoticeDTO[];
+  noticesFailed: boolean;
+  modelUsage: ModelUsageDTO | null;
+  modelUsageRange: UsageRange;
+  usageLoading: boolean;
 
   hydrate: () => Promise<void>;
   bindEvents: () => () => void;
@@ -91,6 +101,11 @@ interface DesktopState {
   adoptClient: (targetId: ClientTargetId, allowCreate?: boolean) => Promise<void>;
   restoreClient: (targetId: ClientTargetId) => Promise<void>;
   copyText: (text: string) => Promise<void>;
+  // 通知栏
+  loadNotices: (force?: boolean) => Promise<void>;
+  // 模型用量
+  loadModelUsage: (range?: UsageRange) => Promise<void>;
+  setUsageRange: (range: UsageRange) => Promise<void>;
 
   setPage: (page: DesktopPage) => void;
   setAddDialogOpen: (open: boolean) => void;
@@ -126,6 +141,11 @@ export const useDesktopStore = create<DesktopState>((set, get) => ({
   calibration: null,
   clients: [],
   guide: null,
+  notices: [],
+  noticesFailed: false,
+  modelUsage: null,
+  modelUsageRange: '7d',
+  usageLoading: false,
 
   hydrate: async () => {
     set({ loading: true });
@@ -158,6 +178,8 @@ export const useDesktopStore = create<DesktopState>((set, get) => ({
       }
       await get().detectClients();
       await get().loadGuide();
+      void get().loadNotices();
+      await get().loadModelUsage();
     } catch (error: unknown) {
       set({ error: errorMessageOf(error) });
     } finally {
@@ -217,6 +239,7 @@ export const useDesktopStore = create<DesktopState>((set, get) => ({
         }));
         void get().refreshProxyStatus();
         void get().refreshOwnership();
+        void get().loadModelUsage();
       }),
     );
 
@@ -291,6 +314,7 @@ export const useDesktopStore = create<DesktopState>((set, get) => ({
     set({ selectedId: providerId, page: 'main' });
     await get().loadRows(providerId);
     await get().refreshOwnership();
+    await get().loadModelUsage();
   },
 
   refreshQuota: async (providerId?: string) => {
@@ -549,6 +573,38 @@ export const useDesktopStore = create<DesktopState>((set, get) => ({
     } catch (error: unknown) {
       set({ error: errorMessageOf(error) });
     }
+  },
+
+  // 通知栏：失败静默降级，绝不弹错（号主公告属于辅助信息）
+  loadNotices: async (force: boolean = false) => {
+    try {
+      const result: NoticeListResultDTO = await ipcCall<NoticeListResultDTO>(IPC.noticeList, { force });
+      set({ notices: result.items, noticesFailed: result.failed });
+    } catch {
+      set({ notices: [], noticesFailed: true });
+    }
+  },
+
+  // 模型用量：只读本地账本，按当前选中的 provider 过滤
+  loadModelUsage: async (range?: UsageRange) => {
+    const nextRange: UsageRange = range ?? get().modelUsageRange;
+    set({ usageLoading: true });
+    try {
+      const usage: ModelUsageDTO = await ipcCall<ModelUsageDTO>(IPC.usageModels, {
+        range: nextRange,
+        providerId: get().selectedId || undefined,
+      });
+      set({ modelUsage: usage, modelUsageRange: nextRange });
+    } catch (error: unknown) {
+      set({ error: errorMessageOf(error) });
+    } finally {
+      set({ usageLoading: false });
+    }
+  },
+
+  setUsageRange: async (range: UsageRange) => {
+    set({ modelUsageRange: range });
+    await get().loadModelUsage(range);
   },
 
   setPage: (page: DesktopPage) => set({ page }),

@@ -146,7 +146,7 @@ export function SettingsPage(): JSX.Element {
             ))}
           </TextField>
           <TextField
-            label="拼车人数 N"
+            label="套餐人数 N"
             type="number"
             value={carpoolSize}
             onChange={(event) => setCarpoolSize(Number(event.target.value) || 1)}

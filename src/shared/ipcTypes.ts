@@ -82,6 +82,7 @@ export interface AppInfo {
 
 export interface AppSettings {
   tier: TierName;
+  /** 套餐人数（内部字段名沿用 carpoolSize，勿改以免触发配置迁移） */
   carpoolSize: number;
   refreshIntervalMs: number;
   defaultCapPct: number;
@@ -292,6 +293,70 @@ export interface SettingsPatchResult {
   proxy: ProxyStatusDTO | null;
   rewrite: AdoptResult[];
   notice: string;
+}
+
+/* ---------- 号主通知栏（F2） ---------- */
+
+export type NoticeLevel = 'info' | 'warning' | 'critical';
+
+/** 单条公告：由号主通过 scripts/publish-notice.mjs 写入仓库根 notices.json。 */
+export interface NoticeDTO {
+  id: string;
+  level: NoticeLevel;
+  title: string;
+  body: string;
+  publishedAt: string;
+  expiresAt?: string;
+  /** false 表示号主临时下线该条（读时过滤） */
+  enabled: boolean;
+  dismissible: boolean;
+}
+
+/** 通知列表：两源全部失败时 failed=true，界面降级为常驻端点提示，绝不弹错。 */
+export interface NoticeListResultDTO {
+  items: NoticeDTO[];
+  fetchedAt: string;
+  failed: boolean;
+}
+
+/* ---------- 按模型用量统计（F3） ---------- */
+
+export type UsageRange = 'today' | '7d' | '30d';
+
+/** 单模型的区间汇总；total 含 cacheCreation（缓存写入也算消耗的 token）。 */
+export interface ModelUsageBucketDTO {
+  model: string;
+  input: number;
+  output: number;
+  cacheRead: number;
+  total: number;
+}
+
+/** 图表序列：data 与 days 一一对应。 */
+export interface ModelUsageSeriesDTO {
+  model: string;
+  data: number[];
+}
+
+export interface ModelUsageSummaryDTO {
+  totalTokens: number;
+  avgPerDay: number;
+  /** cacheRead / (input + cacheRead)，分母为 0 时取 0 */
+  cacheHitRate: number;
+  /** 非高峰请求占比（按请求条数，不按 token） */
+  offPeakRatio: number;
+}
+
+export interface ModelUsageDTO {
+  range: UsageRange;
+  /** 本地日期桶（YYYY-MM-DD），末位为今天 */
+  days: string[];
+  /** 按 total 倒序 */
+  models: ModelUsageBucketDTO[];
+  series: ModelUsageSeriesDTO[];
+  summary: ModelUsageSummaryDTO;
+  /** 区间内请求条数，用于空状态判断 */
+  requestCount: number;
 }
 
 /** 渲染进程可见的完整 API。 */

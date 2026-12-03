@@ -7,6 +7,8 @@ import type { DiagnosticsService } from '../services/diagnosticsService';
 import type { KeyVault } from '../services/keyVault';
 import type { LedgerStore } from '../services/ledgerStore';
 import type { SafeLogger } from '../services/logger';
+import type { ModelUsageService } from '../services/modelUsageService';
+import type { NoticeService } from '../services/noticeService';
 import type { OwnershipService } from '../services/ownershipService';
 import type { ProxyServer } from '../services/proxyServer';
 import type { QuotaScheduler } from '../services/quotaScheduler';
@@ -16,11 +18,13 @@ import { registerClientHandlers } from './client.handlers';
 import { registerDiagHandlers } from './diag.handlers';
 import { registerKeyHandlers } from './key.handlers';
 import { registerLedgerHandlers } from './ledger.handlers';
+import { registerNoticeHandlers } from './notice.handlers';
 import { registerOwnershipHandlers } from './ownership.handlers';
 import { registerProxyHandlers } from './proxy.handlers';
 import { registerQuotaHandlers } from './quota.handlers';
 import { registerSettingsHandlers } from './settings.handlers';
 import { registerUpdateHandlers } from './update.handlers';
+import { registerUsageHandlers } from './usage.handlers';
 import { registerWindowHandlers } from './window.handlers';
 
 export interface IpcContext {
@@ -33,6 +37,8 @@ export interface IpcContext {
   ownership: OwnershipService;
   diagnostics: DiagnosticsService;
   clientConfig: ClientConfigService;
+  modelUsage: ModelUsageService;
+  notice: NoticeService;
   windowManager: WindowManager;
   logger: SafeLogger;
 }
@@ -75,6 +81,8 @@ export function registerAllIpc(ctx: IpcContext): void {
     writeClipboard: (text: string) => clipboard.writeText(text),
   });
   registerOwnershipHandlers({ ownership: ctx.ownership });
+  registerUsageHandlers({ modelUsage: ctx.modelUsage });
+  registerNoticeHandlers({ notice: ctx.notice });
   registerClientHandlers({ clientConfig: ctx.clientConfig, proxy: ctx.proxy });
   registerSettingsHandlers({
     configStore: ctx.configStore,
