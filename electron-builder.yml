@@ -1,6 +1,6 @@
 appId: com.flamehalberd.ztools
 productName: Z-tools
-copyright: Copyright © 2026 焰光戟工业设计工作室
+copyright: Copyright © 2026 Flame Halberd
 directories:
   app: .
   output: dist

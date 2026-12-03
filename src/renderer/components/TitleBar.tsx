@@ -93,7 +93,7 @@ export function TitleBar(): JSX.Element {
       }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-        <Box component="img" src="./logo-mark.svg" alt="焰光戟 logo" sx={{ width: 24, height: 24 }} />
+        <Box component="img" src="./logo-mark.svg" alt="logo" sx={{ width: 24, height: 24 }} />
         <Typography sx={{ fontWeight: 800, fontSize: 18, letterSpacing: 0, color: VI.ink }}>
           Z-tools
         </Typography>

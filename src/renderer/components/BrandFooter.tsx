@@ -1,7 +1,12 @@
 import { Box, Typography } from '@mui/material';
 import { VI } from '../../shared/viTokens';
 
-/** 品牌页脚：官方 logo 原素材 + 公司全称；无价格、无虚假宣传。 */
+/**
+ * 品牌页脚：纯点阵标志（无文字）+ 英文品牌名；无价格、无虚假宣传。
+ *
+ * 注意：这里刻意使用 logo-mark.svg 而不是 logo-lockup-h.png——后者把中文公司名与
+ * 「FLAME HALBERD INDUSTRIAL DESIGN」烤进了像素，换文案无效，因此一律用无文字的标志。
+ */
 export function BrandFooter(): JSX.Element {
   return (
     <Box
@@ -19,12 +24,21 @@ export function BrandFooter(): JSX.Element {
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
         <Box
           component="img"
-          src="./logo-lockup-h.png"
-          alt="焰光戟工业设计工作室"
-          sx={{ height: 22, width: 'auto', maxWidth: 130, objectFit: 'contain' }}
+          src="./logo-mark.svg"
+          alt="Flame Halberd logo"
+          sx={{ height: 22, width: 22, objectFit: 'contain' }}
         />
-        <Typography variant="caption" sx={{ color: VI.ink3 }}>
-          焰光戟工业设计工作室
+        <Typography
+          variant="caption"
+          sx={{
+            color: VI.ink3,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            fontSize: 10.5,
+            fontWeight: 700,
+          }}
+        >
+          Flame Halberd
         </Typography>
       </Box>
       <Typography variant="caption" sx={{ color: VI.ink3 }}>

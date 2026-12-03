@@ -1,4 +1,4 @@
-/** 焰光戟 VI C 版暖纸体系：与 tailwind.config.ts / 网页版 theme.ts 同源。 */
+/** VI C 版暖纸体系：与 tailwind.config.ts / 网页版 theme.ts 同源。 */
 export const VI = {
   paper: '#FAF8F4',
   paper2: '#F2EEE7',

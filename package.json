@@ -3,9 +3,9 @@
   "version": "1.0.2",
   "private": true,
   "productName": "Z-tools",
-  "description": "Z-tools 桌面客户端 - 焰光戟工业设计工作室",
+  "description": "Z-tools 桌面客户端 - Flame Halberd",
   "main": "dist-main/main/main.js",
-  "author": "焰光戟工业设计工作室",
+  "author": "Flame Halberd",
   "license": "UNLICENSED",
   "scripts": {
     "compile": "tsc -p tsconfig.main.json && tsc -p tsconfig.renderer.json && node scripts/build-preload.mjs && vite build",
