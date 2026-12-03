@@ -427,6 +427,10 @@ function uploadSelfHosted(files) {
     info('找不到 python 解释器，跳过自建源上传');
     return false;
   }
+  if (files.length === 0) {
+    info(`release${path.sep}selfhosted 下没有文件（第 5 步是否被跳过？），跳过自建源上传`);
+    return false;
+  }
   const result = runCommand(
     python,
     ['scripts/sftp_upload.py', '--files', ...files, '--dest', SERVER_STAGING_DIR],
