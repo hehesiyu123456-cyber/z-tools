@@ -19,13 +19,16 @@ import { fairShare, formatPoints, quotasForTier } from '../../shared/quotaRules'
 import { DEFAULT_GITHUB_BASE, DEFAULT_SELF_HOSTED_BASE } from '../../shared/updateDefaults';
 import { VI } from '../../shared/viTokens';
 import { useDesktopStore } from '../store/useDesktopStore';
+import { BillingModeNote } from './BillingModeNote';
 import { ModelRateEditor } from './ModelRateEditor';
 
 const TIERS: readonly TierName[] = ['Lite', 'Pro', 'Max'];
+/** 上游路由选项：auto 排第一（推荐），按请求路径的协议族自动选端点。 */
 const UPSTREAMS: Array<{ value: AppSettings['proxyUpstream']; label: string }> = [
-  { value: 'anthropic', label: 'Anthropic 兼容（默认）' },
-  { value: 'coding', label: 'Coding v4' },
-  { value: 'custom', label: '自定义（HTTPS）' },
+  { value: 'auto', label: '自动（按协议路径判断）' },
+  { value: 'anthropic', label: 'Anthropic 端点（/api/anthropic）' },
+  { value: 'coding', label: 'Coding 端点（/api/coding/paas/v4）' },
+  { value: 'custom', label: '自定义' },
 ];
 
 function SectionTitle({ title, hint }: { title: string; hint?: string }): JSX.Element {
@@ -202,7 +205,8 @@ export function SettingsPage(): JSX.Element {
             label="上游地址"
             value={proxyUpstream}
             onChange={(event) => setProxyUpstream(event.target.value as AppSettings['proxyUpstream'])}
-            sx={{ minWidth: 220 }}
+            sx={{ minWidth: 220, maxWidth: 380 }}
+            helperText="自动模式：Claude Code 这类走 /v1/messages 的客户端打到 Anthropic 端点，Codex / Trae / WorkBuddy / ZCode(Chat 协议) 这类走 /chat/completions 的客户端打到 Coding 端点。"
           >
             {UPSTREAMS.map((item) => (
               <MenuItem key={item.value} value={item.value}>
@@ -225,7 +229,7 @@ export function SettingsPage(): JSX.Element {
 
         <SectionTitle
           title="计费口径"
-          hint="默认 prompts（贴合 V2 Max 实际扣减）；points 为 token 加权口径。口径切换立即生效，用于「我的 / 对方」对账。"
+          hint="默认 prompts（V2 按次口径，贴合 V2 Max 实际扣减）；points 为 V3 的 token 加权口径。口径切换立即生效，只影响本机估算，不改官方额度。"
         />
         <TextField
           select
@@ -238,6 +242,7 @@ export function SettingsPage(): JSX.Element {
           <MenuItem value="prompts">prompts（次数 × 系数）</MenuItem>
           <MenuItem value="points">points（token 加权）</MenuItem>
         </TextField>
+        <BillingModeNote mode={mode} />
         <ModelRateEditor />
 
         <Divider sx={{ borderColor: VI.paper3 }} />
