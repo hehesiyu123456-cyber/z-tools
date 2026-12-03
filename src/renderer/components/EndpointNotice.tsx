@@ -1,7 +1,9 @@
 import {
   Box,
+  Button,
   Chip,
   Dialog,
+  DialogActions,
   DialogContent,
   DialogTitle,
   IconButton,
@@ -289,6 +291,11 @@ export function EndpointNotice(): JSX.Element {
             );
           })}
         </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2, pt: 0 }}>
+          <Button onClick={() => setDetailOpen(false)} sx={{ fontSize: 12 }}>
+            关闭
+          </Button>
+        </DialogActions>
       </Dialog>
     </Box>
   );

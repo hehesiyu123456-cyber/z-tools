@@ -7,7 +7,9 @@ import type { SafeLogger } from './logger';
  */
 export const NOTICE_SOURCES: readonly string[] = [
   'https://flamehalberd.top/notices.json',
-  'https://raw.githubusercontent.com/hehesiyu123456-cyber/z-tools/main/notices.json',
+  // 用 HEAD 而不是 main：HEAD 恒等于默认分支，且实测 raw 的边缘节点对显式分支名
+  // 可能残留旧 404（提交已存在、main 仍 404、HEAD 却 200），HEAD 可绕开该缓存。
+  'https://raw.githubusercontent.com/hehesiyu123456-cyber/z-tools/HEAD/notices.json',
 ];
 
 /** 单源 5s 超时：慢源不能拖住另一源，也不能拖住 UI。 */
