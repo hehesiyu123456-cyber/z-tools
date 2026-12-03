@@ -1,4 +1,15 @@
 {
   "schemaVersion": 1,
-  "notices": []
+  "notices": [
+    {
+      "id": "notice-20261203155751",
+      "level": "info",
+      "title": "安装提示：若 Windows 提示「已保护你的电脑」",
+      "body": "这是未购买代码签名证书的正常现象。右键安装包 → 属性 → 勾选底部「解除锁定」→ 确定，再双击即可。详见安装说明。",
+      "publishedAt": "2026-12-03T07:57:51.977Z",
+      "enabled": true,
+      "dismissible": true,
+      "expiresAt": "2027-01-02T07:57:51.977Z"
+    }
+  ]
 }
