@@ -6,7 +6,7 @@
   "description": "Z-tools 桌面客户端 - Flame Halberd",
   "main": "dist-main/main/main.js",
   "author": "Flame Halberd",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "compile": "tsc -p tsconfig.main.json && tsc -p tsconfig.renderer.json && node scripts/build-preload.mjs && vite build",
     "dev": "concurrently -k -n VITE,ELECTRON -c cyan,yellow \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && cross-env NODE_ENV=development electron .\"",
