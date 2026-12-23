@@ -89,4 +89,6 @@ npm run release -- --bump patch      # 或 minor / major，或 --version 1.2.3
 
 ## 许可证
 
-MIT License，详见 [LICENSE](./LICENSE)。
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
+
+本项目采用 **MIT + NO CLAUDE License（MITNC-1.0）**：对所有人按 MIT 条款开放使用、修改、分发与商用，但明确排除 Anthropic, PBC 及其关联方、代表其行事的人员，以及其运营的爬虫、训练/评测管线与产品。全文见 [LICENSE](./LICENSE)。
